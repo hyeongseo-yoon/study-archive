@@ -33,6 +33,44 @@ Bomb Lab 리버싱에 필요한 x86-64 어셈블리 독해 기초. gdb `disas`�
 ### 정의
 함수 호출 시 인자를 어디에 어떤 순서로 넘기고, 반환값은 어디 담고, 어떤 레지스터를 누가 지켜야 하는지에 대한 약속.
 
+### 호출 흐름 개요 (추상 과정 ↔ x86-64)
+
+쌓이는 순서: `(Params → caller-saved → Return Addr) → (Prev FP → callee-saved → Locals) / 호출 전 -> 프롤로그`
+
+해제되는 순서: `(Locals → callee-saved → Prev FP → Return Addr) → (caller-saved → Params) 에필로그 -> 호출 후` (push의 역순)
+
+아래 단계는 쌓이는 데이터 단위가 아니라 **동작 단위**로 세분화한 것이다 (예: `fp = sp`는 스택에 쌓이는 건 없지만 별도 단계).
+
+**Push (호출 시)**
+
+| 단계 | 누가 | 추상 과정 | x86-64 |
+|---|---|---|---|
+| 1 | caller | parameters push | 1~6번째는 `rdi, rsi, rdx, rcx, r8, r9`에 세팅, 7번째부터 `push` |
+| 2 | caller | caller-saved registers push | `push` (호출 후에도 필요한 것만) |
+| 3 | caller | return address push 후 callee로 jump | `call foo` |
+| 4 | callee | dynamic link(= 현재 FP) push → Prev FP | `push %rbp` |
+| 5 | callee | old SP가 new FP가 된다 (`fp = sp`) | `mov %rsp, %rbp` |
+| 6 | callee | callee-saved registers push | `push %rbx` 등 (쓰는 것만) |
+| 7 | callee | local variables 공간 확보 | `sub $N, %rsp` |
+
+**Pop (복귀 시)**
+
+| 단계 | 누가 | 추상 과정 | x86-64 |
+|---|---|---|---|
+| 1 | callee | callee-saved registers 복원 | `mov -0x8(%rbp), %rbx` (또는 `pop %rbx`) |
+| 2 | callee | return value store | `mov ..., %rax` |
+| 3 | callee | old SP 복원 (locals 버림) | `mov %rbp, %rsp` (`leave`의 앞부분) |
+| 4 | callee | old FP pop | `pop %rbp` (`leave`의 뒷부분) |
+| 5 | callee | return address pop 후 jump | `ret` |
+| 6 | caller | caller-saved registers pop | `pop` (push의 역순) |
+| 7 | caller | return value 사용 | `rax` 읽기 (스택 인자가 있었으면 `add $N, %rsp`로 정리) |
+
+x86-64 실제 순서(rbp 방식): `rax` 설정 → callee-saved 복원 → `leave` → `ret` → (caller) 스택 인자 정리 → caller-saved `pop`.
+
+- x86-64는 스택이 낮은 주소로 자라므로 위 순서대로 쌓이면 나중에 push된 것이 낮은 주소에 있다.
+- 인자 6개까지는 레지스터로 가서 1단계의 Params 칸이 스택에 생기지 않는다.
+- 1번과 3번은 `leave`/`pop` 전에 `rsp`가 어디에 있느냐에 따라 `pop`이냐 `rbp` 기준 `mov`냐가 갈린다 (6-2 참고).
+
 ### 인자 전달
 앞에서부터 6개 정수/포인터 인자는 레지스터로:
 ```
@@ -49,12 +87,24 @@ rdi, rsi, rdx, rcx, r8, r9
 
 **Prologue/epilogue 패턴**:
 ```asm
+# ===== [CALLER] 호출 전 =====
+                   # 인자 세팅, 필요한 caller-saved 저장
+call   foo         # return addr push 후 foo로 jump
+
+# ===== [CALLEE] PROLOGUE =====
 push   %rbp        # 이전 함수의 rbp 저장
 mov    %rsp, %rbp  # 새 프레임 시작점 고정
 sub    $0x20, %rsp # 지역변수 공간 확보(sp를 0x20만큼 내려서 공간확보)
+
+# ----- [CALLEE] 본문 -----
 ...
+
+# ===== [CALLEE] EPILOGUE =====
 leave              # mov %rbp,%rsp; pop %rbp 를 실행
 ret                # 저장된 리턴 주소로 복귀
+
+# ===== [CALLER] 호출 후 =====
+                   # 스택 인자 정리, caller-saved 복원, rax(반환값) 사용
 ```
 
 ### Caller-saved vs Callee-saved
@@ -163,3 +213,181 @@ mov    $0x0,%eax
 - `jle .L1` → 100 **이하**면(등호 포함) `.L1`로 점프해서 0 리턴, 아니면 1 리턴
 
 → C로: `return (x*3 + 7 > 100) ? 1 : 0;`
+
+## 6. 함수 프레임: Prologue / Epilogue 상세 (x86-64 System V)
+
+### 6-0. 전제 규칙
+
+- 스택은 **낮은 주소 방향**으로 자란다.
+- `rsp`는 **마지막으로 push된 데이터**를 가리킨다.
+
+| 명령어 | 동작 |
+|---|---|
+| `push x` | `rsp -= 8`; `[rsp] = x` |
+| `pop x` | `x = [rsp]`; `rsp += 8` |
+| `call f` | 다음 명령 주소를 push; `f`로 jump |
+| `ret` | `[rsp]`를 `rip`에 pop |
+| `leave` | `mov %rbp, %rsp`; `pop %rbp` |
+
+- `call` 직전 `rsp`는 16의 배수여야 한다. 함수 진입 직후는 `rsp % 16 == 8`이고, `push %rbp` 후 16의 배수가 된다.
+
+### 6-1. 기본형 (레지스터 보존 없음)
+
+```asm
+# caller
+call   foo              # return addr push 후 foo로 jump
+
+# foo: prologue
+push   %rbp             # 이전 rbp 저장
+mov    %rsp, %rbp       # rbp = 새 프레임 기준점
+sub    $0x20, %rsp      # 지역변수 공간 0x20 확보
+...
+# foo: epilogue
+leave                   # rsp = rbp; pop rbp
+ret                     # return addr를 rip로 pop
+```
+
+호출 직전 `rsp = 0x...100`이라고 가정하고 추적한다.
+
+| 시점 | rsp | rbp | 스택 변화 |
+|---|---|---|---|
+| call 직전 | 0x100 | caller의 rbp | |
+| call 직후 | 0xf8 | 그대로 | `[0xf8]` = return addr |
+| push %rbp | 0xf0 | 그대로 | `[0xf0]` = caller의 rbp |
+| mov %rsp,%rbp | 0xf0 | 0xf0 | |
+| sub $0x20,%rsp | 0xd0 | 0xf0 | 지역변수 영역 0xd0~0xef |
+| leave: mov %rbp,%rsp | 0xf0 | 0xf0 | 지역변수 버림 |
+| leave: pop %rbp | 0xf8 | caller의 rbp | rbp 복원 |
+| ret | 0x100 | 그대로 | rip = return addr |
+
+프레임 모양 (위가 높은 주소):
+
+```
+0x100  ── caller 영역
+0x0f8  return addr        = 8(%rbp)
+0x0f0  저장된 rbp         ← rbp
+0x0ec  지역변수           = -0x4(%rbp)
+  ...
+0x0d0  (공간 끝)           ← rsp
+```
+
+- 지역변수는 rbp 기준 음수 오프셋(`-0x4(%rbp)`)으로 접근한다. `rsp`는 push/call로 변해도 `rbp`는 고정이다.
+- leaf 함수(다른 함수를 안 부르는 함수)는 `rsp` 아래 128바이트(red zone)를 `sub` 없이 써도 된다. `-O0`의 작은 함수에 `sub`가 없는 이유다.
+
+### 6-2. caller-saved / callee-saved 포함
+
+**인자와 반환값**
+- 인자 1~6번은 `rdi, rsi, rdx, rcx, r8, r9`, 7번째부터는 스택이고, 반환값은 `rax`다.
+- 스택 인자는 caller가 오른쪽부터 push한다. 그래서 callee에서 7번째 인자가 `16(%rbp)`에 오고(8번째는 `24(%rbp)`), 호출 후 caller가 `add $N, %rsp`로 정리한다.
+
+**[caller] 호출 전후**
+
+```asm
+push   %r10             # caller-saved 중 호출 후에도 필요한 것만 저장
+push   %r11             # (push 개수가 홀수면 16바이트 정렬 맞추려고 sub $8,%rsp 추가)
+mov    $1, %edi         # 인자 (1~6번은 레지스터)
+call   foo
+pop    %r11             # push의 역순으로 복원
+pop    %r10
+# rax = 반환값 사용
+```
+
+- 호출 후에도 필요한 caller-saved 값만 저장한다. 안 쓸 값은 저장하지 않는다.
+- 복원은 **push의 역순**이다.
+
+**[callee] 프레임 포인터 방식 (gcc -O0 스타일)**
+
+```asm
+push   %rbp
+mov    %rsp, %rbp
+push   %rbx             # callee-saved 저장 → -0x8(%rbp)
+push   %r12             #                    → -0x10(%rbp)
+sub    $0x20, %rsp      # 지역변수
+...
+mov    -0x10(%rbp), %r12   # rbp 기준 오프셋으로 복원
+mov    -0x8(%rbp), %rbx
+leave                   # rsp = rbp; pop rbp
+ret
+```
+
+- callee-saved는 **쓰는 것만** 저장한다 (`rbx`, `rbp`, `r12`~`r15`).
+- callee-saved 저장 영역이 rbp 바로 아래에 있고 그 아래가 지역변수다.
+- 복원은 `rbp` 기준 오프셋 load다. `leave`가 `rsp`를 한 번에 되돌리므로 locals를 pop할 필요가 없다.
+
+**[callee] 프레임 포인터 없는 방식 (최적화 코드)**
+
+```asm
+push   %rbx
+push   %r12
+sub    $0x20, %rsp      # 지역변수
+...
+add    $0x20, %rsp      # 지역변수 먼저 버림
+pop    %r12             # 저장의 역순으로 pop
+pop    %rbx
+ret
+```
+
+- 이 방식은 `rsp`로만 접근하므로 `pop` 전에 반드시 지역변수부터 버려야 한다. `rsp`가 callee-saved 저장 위치에 와야 `pop`이 맞는 값을 꺼낸다.
+
+**push/pop 소유 정리**
+
+| 항목 | 누가 push | 누가 pop |
+|---|---|---|
+| 스택 인자 | caller | caller (`add $N,%rsp`) |
+| caller-saved (필요한 것) | caller | caller |
+| return addr | `call` | `ret` |
+| 저장된 rbp | callee | callee (`leave`/`pop`) |
+| callee-saved (쓰는 것) | callee | callee |
+| 지역변수 공간 | callee (`sub`) | callee (`leave`/`add`) |
+
+### 6-3. 통합 예제 (7개 인자 호출, caller-saved + callee-saved + 지역변수)
+
+```asm
+# ===== [CALLER] 호출 전 =====
+push   %r10                 # caller-saved 저장 (호출 후에도 필요한 값)
+push   $7                   # 7번째 인자 (스택)
+mov    $1, %edi             # 1~6번째 인자 (레지스터)
+mov    $2, %esi
+mov    $3, %edx
+mov    $4, %ecx
+mov    $5, %r8d
+mov    $6, %r9d
+call   foo                  # return addr push + jump
+
+# ===== [CALLER] 호출 후 =====
+add    $8, %rsp             # 스택 인자 정리
+pop    %r10                 # caller-saved 복원
+                            # rax = 반환값 사용
+
+foo:
+# ===== [CALLEE] PROLOGUE =====
+push   %rbp                 # 이전 rbp 저장
+mov    %rsp, %rbp           # rbp = 새 프레임 기준점
+push   %rbx                 # callee-saved 저장 → -0x8(%rbp)
+sub    $0x18, %rsp          # 지역변수 공간 (rsp 16바이트 정렬 유지)
+
+# ----- 본문 -----
+mov    %edi, -0xc(%rbp)     # 1번째 인자를 지역변수에 저장
+mov    0x10(%rbp), %ebx     # 7번째 인자(스택) 읽기, rbx 사용
+add    -0xc(%rbp), %ebx
+mov    %ebx, %eax           # 반환값 = rax
+
+# ===== [CALLEE] EPILOGUE =====
+mov    -0x8(%rbp), %rbx     # callee-saved 복원 (rbp 기준 오프셋)
+leave                       # rsp = rbp; pop rbp
+ret                         # return addr pop + jump
+```
+
+foo 실행 중 프레임 (위가 높은 주소):
+
+```
+  [ r10 (caller가 저장) ]
+  [ 7번째 인자 = 7      ]   16(%rbp)
+  [ return addr         ]    8(%rbp)
+  [ 저장된 rbp          ]    (%rbp)    ← rbp
+  [ 저장된 rbx          ]   -8(%rbp)
+  [ 지역변수            ]  -0xc(%rbp) ...
+                                        ← rsp
+```
+
+실행 순서: caller push → `call` → PROLOGUE → 본문 → EPILOGUE(`leave`, `ret`) → caller 정리(`add`, `pop`). pop은 항상 push의 역순이다.

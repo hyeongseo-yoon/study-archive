@@ -91,6 +91,89 @@ fprintf(stdout, "hi");
 
 `write()` 시스템콜은 호출할 때마다 커널 진입(context switch) 비용이 드는데, 한 글자씩 매번 호출하면 비쌈. stdio는 유저 공간 버퍼에 데이터를 모았다가 한 번에 시스템콜을 호출해서 이 비용을 줄임 — 이게 스트림/FILE\*가 존재하는 이유.
 
+### 버퍼링 모드
+
+**버퍼링 모드**: 버퍼에 모인 데이터를 언제 flush(실제 `write` 시스템콜로 전송)할지 정하는 조건
+
+| 모드 | flush 시점 |
+| --- | --- |
+| `_IOFBF` (full) | 버퍼(보통 4096바이트)가 꽉 찰 때 |
+| `_IOLBF` (line) | `\n`이 나올 때 |
+| `_IONBF` (none) | 출력 함수 호출할 때마다 즉시 |
+
+- 모든 모드 공통으로 `fflush()` 호출 시, 정상 종료 시에도 flush됨
+- stdout 기본 모드는 연결 대상에 따라 다름
+  - 터미널 → line 버퍼링
+  - 파이프·소켓 → full 버퍼링
+
+### 끝까지 flush 조건을 못 만나면
+
+- 정상 종료(`main`에서 `return`, `exit()`) → 종료 직전 남은 버퍼 전부 flush됨
+- 비정상 종료(SIGSEGV 같은 크래시, `kill`, `_exit()`) → 버퍼 내용 출력 안 되고 사라짐
+  - 버퍼는 프로세스 메모리 안에 있어서, 커널로 넘어가기 전에 프로세스가 죽으면 같이 날아감
+
+### setvbuf
+
+**setvbuf**: 스트림의 버퍼링 모드를 지정하는 함수
+
+- 이름: set + v(variable) + buf(buffer)
+
+```c
+int setvbuf(FILE *stream, char *buf, int mode, size_t size);
+```
+
+| 파라미터 | 의미 |
+| --- | --- |
+| `stream` | 모드를 바꿀 스트림 (`stdin`, `stdout` 등) |
+| `buf` | 버퍼로 쓸 메모리. `0`(NULL)이면 라이브러리가 알아서 할당 |
+| `mode` | `_IOFBF` / `_IOLBF` / `_IONBF` |
+| `size` | 버퍼 크기. `_IONBF`면 의미 없음 |
+
+- 반환값
+  - 성공 → `0`
+  - 실패 → `0`이 아닌 값 (잘못된 `mode` 등)
+- `read`/`write`는 stdio 버퍼를 안 거치는 시스템콜이라 `setvbuf` 영향 없음. 영향받는 건 `printf`, `puts`, `scanf`, `fgets` 같은 stdio 함수뿐
+
+```c
+setvbuf(stdin, 0, _IONBF, 0);
+setvbuf(stdout, 0, _IONBF, 0);
+```
+
+### pwn 문제에 setvbuf가 들어가는 이유
+
+- 문제 서버는 socat으로 소켓에 연결됨 → stdout 기본이 full 버퍼링
+- 프롬프트가 버퍼에 갇혀서 데드락 발생
+
+```c
+printf("Password: ");   // 버퍼에만 들어가고 안 나감
+read(0, buf, 0x10);     // 프로그램은 입력 대기
+```
+
+  - 익스 쪽은 `recvuntil(b"Password: ")`로 프롬프트를 대기 → 서로 기다리다 멈춤
+- 크래시 직전 출력(leak 값 등)이 버퍼에 남아 있으면 같이 증발함
+- `_IONBF`로 꺼두면 출력이 즉시 커널로 넘어가서 둘 다 해결됨 → 풀이와 무관한 환경 세팅 코드라 보통 `init()`에 들어 있음
+
+### 실험 예제
+
+```c
+// t.c
+#include <stdio.h>
+#include <unistd.h>
+int main() {
+    printf("hello ");
+    sleep(3);
+    printf("world\n");
+}
+```
+
+```bash
+gcc t.c -o t
+./t          # 3초 뒤 "hello world" 한 번에 출력 (\n이 없어서)
+./t | cat    # 3초 뒤 한 번에 출력 (full 버퍼링)
+```
+
+- `main` 첫 줄에 `setvbuf(stdout, 0, _IONBF, 0);` 추가 → `hello `가 바로 찍히고 3초 뒤 `world` 출력됨
+
 ### fd ↔ FILE\* 대응은 선택적
 
 fd table의 모든 fd에 FILE 구조체가 자동으로 대응되는 게 아님.
