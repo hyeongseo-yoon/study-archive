@@ -222,3 +222,19 @@ DFS-VISIT(G, u)
 ### 3.11 Self-study *(p.146)*
 - Exercise 22.3-5 (2판 22.3-4): Edge classification
 - Problem 22-2 a-d: Articulation points
+
+---
+
+## 수업에서 다룬 섹션
+1. 개요, Searching a tree — BFS/DFS 탐색 순서 비교 (p.36~37)
+2. BFS: distance, 정의, 계산하는 것(d, π) (p.38~43)
+3. Predecessor subgraph, breadth-first tree (p.44~45)
+4. BFS 의사코드, 정점 색 (p.46~47)
+5. BFS 예제 진행 (p.47~123)
+6. BFS running time — Θ(V) + O(V+E) (p.124~126)
+7. DFS: 정점 색, timestamps (p.128~129)
+8. DFS 예제 진행 (p.130~133)
+9. DFS 의사코드, running time — Θ(V+E) (p.134~135)
+10. Depth-first forest, parenthesis theorem (p.136~137)
+11. 간선 분류 — 정의, 색으로 분류, forward/cross 구분 (p.138~144)
+12. Undirected graph의 DFS — tree/back만 존재 (p.145~146)
