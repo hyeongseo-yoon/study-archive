@@ -6,6 +6,8 @@ tags:
 
 # IEEE 754 부동소수점 구조 (단정도, 32비트)
 
+관련 노트: [[02.Area/archive/CS/architecture/datalab-bit-tricks]]
+
 ## 정의
 
 부동소수점 수를 이진수로 표현하는 표준 규격. 32비트를 부호/지수/가수 세 부분으로 나눠서 저장함.

@@ -6,6 +6,8 @@ tags:
 
 # 시그널 핸들러 안전성 (Signal Handler Safety)
 
+관련 노트: [[02.Area/archive/CS/os/syscall/fork-exec-pipe]] · [[02.Area/archive/CS/os/syscall/read-write-syscall]]
+
 ## 정의
 
 - **시그널(signal)**: OS가 프로세스에게 보내는 비동기 알림. 예: 터미널에서 `Ctrl+C` → `SIGINT`

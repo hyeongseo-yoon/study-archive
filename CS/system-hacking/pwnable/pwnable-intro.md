@@ -6,6 +6,8 @@ tags:
 
 # pwnable 기초: 워크플로우와 보호기법
 
+관련 노트: [[02.Area/archive/CS/architecture/x86-64-assembly-reading]]
+
 ## pwnable이 뭔지
 
 **pwnable**: 컴파일된 실행파일(또는 그게 돌아가는 서버)을 대상으로, 메모리 버그(오버플로우, UAF, type confusion 등)를 악용해서 프로그램의 원래 의도를 벗어난 동작(셸 획득, 플래그 읽기 등)을 시키는 분야. "바이너리 익스플로잇"으로도 부름.

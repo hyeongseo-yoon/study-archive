@@ -6,6 +6,8 @@ tags:
 
 # 서버의 요청 처리 방식
 
+관련 노트: [[02.Area/archive/CS/network/tcp-socket-basics]]
+
 ## 정의
 
 - 서버 = 클라이언트 요청을 기다리다가(listen), 요청이 오면 처리해서 응답을 돌려주는 프로세스 

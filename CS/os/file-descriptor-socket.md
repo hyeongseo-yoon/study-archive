@@ -8,6 +8,8 @@ velog_hash: e0cac9fa60a8
 
 # 파일 디스크립터(fd)와 소켓(socket)
 
+관련 노트: [[02.Area/archive/CS/network/tcp-socket-basics]] · [[02.Area/archive/CS/os/stdio-stream]] · [[02.Area/archive/CS/os/syscall/fork-exec-pipe]]
+
 ## 정의
 
 - **파일 디스크립터(fd)**: (커널이 관리하는) 리소스를 프로세스가 참조할 수 있도록 내주는 정수 핸들(키). 상위 메커니즘 개념 — 파일, 파이프, 소켓 등 커널이 다루는 리소스라면 종류를 가리지 않고 이 핸들 하나로 프로세스가 자원에 접근할 수 있음.

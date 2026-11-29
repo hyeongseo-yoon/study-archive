@@ -7,6 +7,8 @@ tags:
 
 # 프로세스 생성 / 파이프 (fork / exec / wait / pipe / dup2)
 
+관련 노트: [[02.Area/archive/CS/os/file-descriptor-socket]] · [[02.Area/archive/CS/os/syscall/read-write-syscall]] · [[02.Area/archive/CS/os/syscall/signal-handling]]
+
 ## 프로세스 생성: fork → exec → wait
 
 ### fork()
