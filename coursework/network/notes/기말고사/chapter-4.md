@@ -422,3 +422,12 @@ await dv.view("02.Area/archive/coursework/_nav")
 - 인터넷(2005 이전): intelligence, computing이 **edge**에 있음
 - 인터넷(2005 이후): **programmable network device**, 그리고 edge에 intelligence, computing, 대규모 application-level 인프라
 - Chapter 4: done!
+
+---
+
+## 수업에서 다룬 섹션
+1. Network Layer 개요
+2. What's inside a router
+3. IP: the Internet Protocol
+4. Generalized Forwarding, SDN
+5. Middleboxes

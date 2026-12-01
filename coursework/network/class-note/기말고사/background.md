@@ -4,7 +4,8 @@
 await dv.view("02.Area/archive/coursework/_nav")
 ```
 
-## 시험 범위 : 기말 (Chapter 4 Network Layer: Data Plane, Chapter 5 예정)
+## 시험 범위 : 기말 (Chapter 4 Network Layer: Data Plane, ~)
+
 
 **수업 목표**: Chapter 4를 따라가기 위해 필요한 중간고사 범위의 배경지식 7개를 처음부터 하나씩 이해한다.
 
@@ -16,8 +17,6 @@ await dv.view("02.Area/archive/coursework/_nav")
 3. Transport 기초 (port, TCP/UDP)
 4. 이진수와 prefix
 5. Broadcast와 MAC
-6. DNS
-7. Forwarding과 routing 구분 (Control plane 맛보기)
 
 ---
 
@@ -37,16 +36,13 @@ await dv.view("02.Area/archive/coursework/_nav")
 ### 1-2. 왜 계층(layer)으로 나누나
 
 **계층 구조**: 복잡한 통신을 역할별 층으로 나누고, 각 층은 바로 아래 층의 서비스만 믿고 자기 일만 하게 만든 설계.
-
-- 네트워크는 할 일이 많음: 앱 데이터 형식, 신뢰성 있는 전달, 경로 선택, 한 링크 안의 전달, 실제 신호 전송
-- 한 덩어리로 만들면 하나만 바꿔도 전부 뜯어고쳐야 함
-- 층으로 나누면 WiFi를 광케이블로 바꿔도 위층은 그대로 사용 가능
+네트워크는 복잡하고 다양한 수 많은 작업들을 수행해야함. 따라서 역할별 계층을 나눠서 구현하면 관리가 편해짐
 
 인터넷 5계층 (위에서 아래로)
 
 | 층 | 하는 일 | 대표 protocol |
 |---|---|---|
-| application (5계층) | 앱끼리의 대화 | HTTP, DNS |
+| application (5계층) | 앱끼리의 대화 규칙 | HTTP, DNS |
 | transport (4계층) | 프로세스끼리 전달 | TCP, UDP |
 | **network (3계층)** | **host끼리 packet 전달 (경로 선택)** | **IP** ← Ch4 |
 | link (2계층) | 바로 이웃한 장치 사이 전달 | Ethernet, WiFi |
@@ -62,12 +58,12 @@ Ch4는 3층인 network layer만 다룸.
 
 ```
 application   message
-   ↓ + transport header
-transport     segment
-   ↓ + IP header
-network       datagram      ← Ch4에서 계속 나오는 단어
-   ↓ + link header
-link          frame
+   ↓
+transport     segment   = transport header + message
+   ↓
+network       datagram  = IP header + segment      ← Ch4에서 계속 나오는 단어
+   ↓
+link          frame     = link header + datagram
 ```
 
 - segment가 **datagram의 payload(내용물)** 로 들어가고 앞에 IP header가 붙음
@@ -107,16 +103,8 @@ socket 호출 시 흐름
   - link: 이웃한 장치 사이
 - 이 구분이 Ch4 끝의 end-to-end argument(기능을 네트워크 안이 아니라 끝단 host에 둔다)와 이어짐
 
-### 1-7. 보충: application layer ≠ 프로세스
 
-**계층은 프로세스가 아니라 protocol(약속)을 층으로 나눈 것.**
 
-- **application layer**: 앱끼리 하는 대화의 규칙. HTTP라면 "GET /index.html 을 보내면 서버는 200 OK와 내용을 준다" 같은 메시지 형식과 순서. 크롬 프로그램 자체가 아니라 그 프로그램이 따르는 규칙
-- **프로세스**: 그 규칙대로 실제로 말하는 실행 주체 (크롬, 웹서버 프로세스)
-- **transport layer**: "그 말을 어느 프로세스에게, 어떤 방식으로 전달할까"의 규칙. 커널의 TCP/UDP가 처리
-- 프로세스는 계층이 아니라 계층을 이용하는 쪽. 크롬 프로세스는 application layer 규칙(HTTP)을 직접 구현하고 transport는 커널에 맡김
-
-편지 비유: 편지 쓰는 사람 = 프로세스, 편지 쓰는 규칙(인사말, 형식) = application layer, "몇 호 사람에게 전달할지, 분실 시 재발송할지" = transport layer
 
 **application layer protocol이 정하는 세 가지**
 - **형식**: 메시지를 어떻게 생기게 쓸지 (HTTP는 첫 줄에 `GET /index.html HTTP/1.1`, 그 아래 header들)
@@ -209,15 +197,16 @@ host 하나에서는 프로세스 여러 개가 동시에 통신함 (크롬, 카
 
 - 클라이언트의 출발지 port는 OS가 임의로 빈 번호를 붙임 (예: 3345)
 - 서버의 목적지 port는 80처럼 고정된 번호
-- NAT에서 이 번호를 바꿔치기함
+- NAT에서 출발지 포트 번호를 바꿔치기함 -> 논란
 
 ### 3-3. TCP와 UDP
 
-- **TCP**: 연결을 먼저 맺고, 순서와 도착을 보장하고, 빠지면 재전송. 믿을 수 있는 대신 무겁고 느림
-- **UDP**: 연결 없이 그냥 던짐. 순서·도착 보장 없고 재전송 없음. 가볍고 빠름
+- **TCP**: 연결을 먼저 맺고, 순서와 도착을 보장하고, 빠지면 재전송. /  믿을 수 있는 대신 무겁고 느림
+- **UDP**: 연결 없이 그냥 던짐. 순서·도착 보장 없고 재전송 없음.  / 가볍고 빠름
 
 Ch4에서 필요한 부분
-- IP header의 **upper layer** 필드가 "datagram 안의 segment가 TCP인지 UDP인지"를 알려줌
+- IP header의 **upper layer** 필드가 "datagram 안의 segment가 TCP인지 UDP인지"를 알려줌 
+--> 이걸 적어놔야 host가 IP헤더를 벗기고 데이터를 어떻게 해석할 지 알 수 있음
 - **DHCP는 UDP** 사용. IP가 없는 host가 서버를 찾는 상황이라 연결 설정을 하는 TCP는 쓸 수 없고, 연결 없이 broadcast로 던지는 UDP가 맞음 (핵심은 빠르기가 아니라 연결 설정이 필요 없다는 점)
 - header 크기: TCP 20바이트 + IP 20바이트 = 40바이트
 
