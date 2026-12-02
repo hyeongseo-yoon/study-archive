@@ -259,3 +259,15 @@ DAG-SHORTEST-PATHS(G, w, s)
 - Critical path 찾기 *(p.96)*:
   - 간선 가중치를 음수로 바꾸고(negate) DAG-SHORTEST-PATHS 실행, 또는
   - DAG-SHORTEST-PATHS에서 "∞"를 "−∞"로, ">"를 "<"로 바꿔서 실행
+
+## 수업에서 다룬 섹션
+1. 정의 — path weight, shortest path, δ(u,v) (p.3)
+2. Shortest-path 문제의 종류, single-source로 나머지를 푸는 방법 (p.4)
+3. Negative-weight edges / cycles — 도달 가능한 음수 사이클만 문제 (p.5~8)
+4. Cycles — 최단경로 간선 수 ≤ |V|−1 (p.9)
+5. Predecessor subgraph — shortest-path tree, O(V) 저장 (p.10~12)
+6. Relaxation (p.13)
+7. Dijkstra — 의사코드, 예제 2개, running time, 정당성 Lemma (p.14~81)
+8. Bellman-Ford — 의사코드, 예제, O(VE), 음수 사이클 검출 증명 (p.82~88)
+9. DAG shortest paths — 예제, O(V+E) (p.89~93)
+(PERT chart p.94~96은 시험범위 아님 — 수업에서 생략)

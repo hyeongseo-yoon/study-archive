@@ -612,3 +612,24 @@ igen(e1 + e2, t) =
 - 함수 호출: caller가 old `$fp`와 인자(역순)를 push하고 `jal`, callee가 `$fp ← $sp`, `$ra` 저장 → 본문 → `$ra` 복원, `$sp += z(=4n+8)`, `$fp` 복원, `jr $ra`. 변수는 `$fp` 기준 offset으로 참조
 - **NT(e)** 로 필요한 임시 변수 최대 개수를 계산해 AR에 정적으로 할당하면, `cgen(e, nt)`로 `$sp` 조작 없이 `nt($fp)` 고정 위치를 쓸 수 있다
 - **IR**은 언어·기계 독립 최적화를 위한 내부 표현이며, 수업에서는 무제한 register의 three-address code(high-level assembly)와 `igen(e, t)`를 사용한다
+
+---
+
+## 수업에서 다룬 섹션 (2026-12-02)
+
+1. 컴파일러 전체 구조에서의 위치, ISA·Storage Class Selection 복습
+2. Code Generation Challenge
+3. Stack Machine
+4. Accumulator
+5. MIPS로 Stack Machine 코드 생성
+6. cgen 일반화
+7. Add / Sub 코드 생성 (잘못된 최적화 포함)
+8. Branch 코드 생성
+9. Function 코드 생성 (AR, Caller, Callee, 변수 참조)
+10. Class Exercise: sumto
+11. 일반적인 호출 규약: Push / Pop
+12. Temporary Variables와 NT
+13. NT를 이용한 코드 생성
+14. IR
+15. High-Level Assembly
+16. igen
