@@ -683,3 +683,19 @@ SeqScan ──iterate/next()──▶ HeapFile ──getPage()──▶ BufferMa
 - Disk space manager가 페이지를 로드·저장
   - 블록 수준 추론
   - 장치와 파일 시스템을 추상화; **빠른 "next"** 제공
+
+---
+
+## 수업에서 다룬 섹션
+
+1. DBMS 계층 구조
+2. Query Processor (Parser, Query Rewrite, Optimizer, Executor)
+3. Query Executor (Tuple, Push vs Pull, Iterator 인터페이스)
+4. Access Methods와 Buffer Manager (SeqScan, HeapFile, BufferPool)
+5. 저장 매체와 저장 계층
+6. 디스크 구조
+7. 디스크 접근 시간
+8. 블록 배열, 용량, I/O 버스와 DMA
+9. Flash(SSD)와 저장 트렌드
+10. Disk Space Management (블록 배치, 블록 크기, 빈 블록 관리, 구현)
+11. 요약
