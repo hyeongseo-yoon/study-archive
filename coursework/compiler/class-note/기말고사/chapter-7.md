@@ -94,11 +94,25 @@ push 5      stack: 5, 7      (왼쪽이 top)
 add         stack: 12
 ```
 
+**AST → 추상 명령어**: AST를 post-order(왼쪽 → 오른쪽 → 자기 자신)로 방문하면서 숫자 노드는 `push n`, `+` 노드는 `add`를 만든다.
+
+```
+    +
+   / \
+  7   5
+```
+
+| 방문 순서 | AST 노드 | 코드 | stack (왼쪽이 top) |
+|---|---|---|---|
+| 1 | `7` | `push 7` | 7 |
+| 2 | `5` | `push 5` | 5, 7 |
+| 3 | `+` | `add` | 12 |
+
 **특징** *(p.8)*
 - `add`에 operand나 결과 위치를 안 적는다. **항상 stack top**이니까.
 - `add r1, r2, r3`를 쓰는 register machine보다 프로그램이 compact하다.
 - 대표 예: Java bytecode
-- 메모리 접근이 5번 일어남(push 2 + pop 3)
+- 메모리 접근이 5번 일어남(push 3 + pop 2)
 
 **단점** *(p.9)*: stack은 메모리에 있어서 `add` 한 번에 **메모리 접근 3번**(read 2 + write 1)이 필요하다.
 
@@ -267,7 +281,7 @@ push할 때 `0($sp)`에 썼는데 top을 `4($sp)`로 읽는 이유: push한 뒤 
 
 - `cgen`의 재귀는 컴파일할 때 일어나고, 결과로는 명령어만 일렬로 남는다.
 
-대상 언어 *(p.18)*
+컴파일할 source 언어의 문법 *(p.18)*
 
 ```
 decl_list → decl; decl_list | decl
@@ -381,6 +395,8 @@ end_if:
 **Calling sequence**: 함수 호출을 위해 caller와 callee가 나눠서 실행하는 정해진 명령어 순서. *(p.28)*
 
 ### AR 레이아웃 *(p.25~27)*
+
+7장의 단순화 버전. 6장·11번의 일반형과는 push 순서와 AR 경계가 다름.
 
 결과는 `$a0`로 돌려주니까 AR에 return value 칸은 없다. `f(x, y)`의 AR:
 

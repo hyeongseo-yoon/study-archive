@@ -392,3 +392,18 @@ page *clock_request_page(int &clk_hand, int pg_num) {
     - reference bit의 목적은?
 - **Sequential flooding**
   - 그리고 LRU(Clock), MRU에서 각각 어떻게 동작하나
+
+---
+
+## 수업에서 다룬 섹션
+
+1. Buffer Manager의 위치와 역할 (API, 페이지 매핑)
+2. 답해야 할 두 질문 (Dirty page, Page replacement)
+3. BufMgr 상태 (buffer pool, 메타데이터, hash table)
+4. 페이지 요청과 해제 (pin count)
+5. 교체 정책: LRU와 Clock (pseudocode 포함)
+6. Sequential flooding: LRU vs MRU
+7. Prefetch
+8. Hybrid 정책
+9. DBMS vs OS buffer cache
+10. 요약

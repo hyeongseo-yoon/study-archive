@@ -696,3 +696,19 @@ OUT[BB4] = {x = ⊥, y = ⊥, A = ⊥}
   - 왼쪽 경로: **a+b defined**
   - 오른쪽 경로: **a+b undefined** (`a = 1`로 kill)
   - AND → a+b는 합류 블록에서 available하지 않음 → `k = a + b`는 제거 불가
+
+---
+
+## 수업에서 다룬 섹션 (2026-12-04)
+
+1. 컴파일러 전체 구조에서의 위치, Optimization Overview
+2. Basic Block과 CFG
+3. Optimization Scope와 Types
+4. Local Optimization
+5. Global Optimization
+6. Dataflow Analysis 개요
+7. Reaching Definition
+8. Liveness Analysis
+9. Constant Propagation
+10. Common Frameworks for Dataflow Analysis
+11. Common Subexpression Elimination

@@ -11,11 +11,28 @@ await dv.view("02.Area/archive/coursework/_nav")
 ## 1. 컴파일러 전체 구조에서의 위치 *(p.2~4)*
 
 ```
-Source Code
-  → [Front end] Lexical(Scanner) → Syntax(Parser) → Semantic
-  → Code Generation-1 / Control·DataFlow Analysis / Optimization   ← Machine Independent
-  → Code Generation-2                                               ← Machine Dependent (back end)
-  → Assembly Code
+                 Source Code
+                      │
+                      ▼
+      ┌───────────────────────────────┐ ┐
+      │  Lexical Analysis (Scanner)   │ │
+      │               ▼               │ │
+      │  Syntax Analysis (Parser)     │ ├─ Front end
+      │               ▼               │ │
+      │  Semantic Analysis            │ │
+      └───────────────────────────────┘ ┘
+                      ▼
+         ★ Code Generation - 1            ← Machine Independent
+                      ▼
+      ┌───────────────────────────────┐ ┐
+      │  Control/DataFlow Analysis    │ │
+      │              ▼ ▲              │ │
+      │  Optimization                 │ ├─ Back end
+      │               ▼               │ │
+      │  Code Generation - 2          │ │  ← Machine Dependent
+      └───────────────────────────────┘ ┘
+                      ▼
+                Assembly Code
 ```
 
 - 중간고사 범위는 front end. front end 결과물은 "이 프로그램이 문법적으로, 의미적으로 맞다"는 것과 AST, symbol table.
