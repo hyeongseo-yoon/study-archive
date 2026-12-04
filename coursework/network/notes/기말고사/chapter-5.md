@@ -772,3 +772,17 @@ await dv.view("02.Area/archive/coursework/_nav")
 - Internet Control Message Protocol
 - network management
 - 다음: link layer!
+
+---
+
+## 수업에서 다룬 섹션
+1. Control Plane 개요
+2. Routing protocols
+3. Link State: Dijkstra's algorithm
+4. Distance Vector algorithm
+5. Intra-ISP routing: OSPF
+6. Routing among ISPs: BGP
+7. SDN control plane
+8. ICMP: Internet Control Message Protocol
+9. Network management, configuration
+10. Summary
