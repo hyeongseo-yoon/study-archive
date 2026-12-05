@@ -592,3 +592,17 @@ Exit:
 - 프로그램 블록을 수정해 **공간적으로 지역적인(spatially local) trace**를 만들 수 있다
 - 변환 전: 연속 trace(점선) = BB1 → BB3 → BB4 → BB6 → BB7 (NT 쪽이 fall-through)
 - 변환 후: 분기 조건을 뒤집어 **BB1 → BB2 → BB4 → BB5 → BB7**(T: 80, T: 70인 자주 가는 경로)이 fall-through trace가 되도록 함 → BB3, BB6이 trace 밖으로
+
+---
+
+## 수업에서 다룬 섹션 (2026-12-05)
+
+1. 컴파일러 전체 구조에서의 위치, Optimization Types, Control Flow Analysis
+2. CFG 복습
+3. Dominator
+4. Natural Loops
+5. Exit Edge와 Preheader
+6. Loop-Invariant Code Motion
+7. Unreachable Code Elimination
+8. Loop Unrolling
+9. Profile-Based Optimization

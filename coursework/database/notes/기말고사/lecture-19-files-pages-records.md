@@ -467,3 +467,18 @@ index  sqlite_autoindex_Reserves  Reserves  5
 - 가변 길이 레코드 포맷
   - **i번째 필드에 직접 접근**, null 값 처리
 - **Catalog relation**이 relation, index, view에 대한 정보를 저장
+
+---
+
+## 수업에서 다룬 섹션
+
+1. 데이터 표현 계층 (record, page, file)
+2. 설계 출발점: 왜 page 단위인가
+3. DB file과 heap file (linked list vs page directory)
+4. Page layout (packed, unpacked, slotted page)
+5. Record format (고정/가변 길이, record header, LOB)
+6. 삽입·삭제·갱신과 overflow page
+7. 엔진 계층, heap file access method, buffer manager
+8. Column store
+9. System catalog
+10. 요약
