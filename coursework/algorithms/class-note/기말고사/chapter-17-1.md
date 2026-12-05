@@ -6,7 +6,7 @@
 
 **Aggregate analysis**: 연산 n개짜리 sequence 전체의 worst-case 총 시간 T(n)을 구한 뒤, 그걸 n으로 나눈 T(n)/n을 연산 하나당 비용(**amortized cost**)으로 보는 분석 방법.
 
-- "평균"이라고 해도 확률 평균이 아니다. 입력이 최악이어도 **sequence 전체**를 놓고 나눈 값이라서 worst-case 보장이 유지된다.
+- 개별 연산 비용은 다를 수 있지만, 어떤 sequence든 총비용은 n × amortized cost를 넘지 않는다.
 - sequence 안에 연산 종류가 섞여 있어도 모든 연산에 **같은 amortized cost**를 매긴다. (accounting/potential method는 연산마다 다르게 매길 수 있다.)
 
 ### tight의 의미
