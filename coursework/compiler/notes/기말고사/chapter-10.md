@@ -539,3 +539,43 @@ for (i = 0; i < 10000000; i++)
 
 - Unoptimized: 안쪽 루프가 1000만 개 원소를 매번 훑으므로 a[i], b[i]가 다음 j 반복 때는 이미 cache에서 밀려나 있음
 - Optimized: 루프 순서를 바꿔(loop interchange) 같은 a[i], b[i]를 10번 연속 사용 → working set이 작아져 cache hit 증가
+
+---
+
+## 수업에서 다룬 섹션
+
+1. ISA: What the Compiler Knows
+2. Storage Class Selection Problem
+3. Code Generation of IR
+4. Register Allocation
+5. Recall: Liveness Analysis
+6. Registers in Architecture vs. Microarchitecture
+7. When to Reuse Registers?
+8. Register Interference Graph (RIG)
+9. Graph Coloring
+10. Graph Coloring Example
+11. Optimistic Coloring
+12. Register Spilling
+13. Reducing Spilling Cost
+14. Register Keyword
+15. Microarchitecture-Aware Compiler
+
+---
+
+## 수업에서 다룬 섹션 (2026-12-06)
+
+1. ISA: 컴파일러가 아는 것
+2. Storage Class Selection
+3. IR의 Code Generation
+4. Register Allocation
+5. Liveness Analysis 복습
+6. Architecture vs. Microarchitecture 관점의 레지스터
+7. 레지스터를 언제 재사용할 수 있나
+8. Register Interference Graph (RIG)
+9. Graph Coloring
+10. Graph Coloring 예제
+11. Optimistic Coloring
+12. Register Spilling
+13. Spilling 비용 줄이기 (Split live range)
+14. `register` 키워드
+15. Microarchitecture-aware 컴파일러
