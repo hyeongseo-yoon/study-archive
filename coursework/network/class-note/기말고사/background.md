@@ -24,14 +24,39 @@ await dv.view("02.Area/archive/coursework/_nav")
 
 ### 1-1. 등장인물 4개
 
+**네트워크**: 둘 이상의 장치가 데이터를 주고받을 수 있게 link로 연결해 놓은 묶음.
+
 **인터넷**: 전 세계의 장치들이 링크로 얽혀서 서로 packet(데이터 조각)을 주고받게 해주는 네트워크의 네트워크.
 
 - **host**: 데이터를 보내고 받는 끝단 장치 (PC, 폰, 서버)
 - **link**: 장치끼리 잇는 통로 (광케이블, 구리선, WiFi 같은 무선)
-- **router**: 여러 링크가 만나는 지점에서 들어온 packet을 어느 링크로 내보낼지 골라주는 장치
+- **router**: 여러 링크가 만나는 지점에서 들어온 packet을 어느 링크로 내보낼지 골라주는 장치(datagram의 **목적지 IP address**를 forwarding table에서 찾아 알맞은 출력 링크로 내보냄)
 - **protocol**: 통신할 때 지키는 약속. 메시지 형식, 보내는 순서, 받았을 때 할 행동을 정해둠
+- switch : 같은 네트워크 안의 장치들을 이어주는 2계층 장치(frame의 **목적지 MAC address**를 보고 **해당 port로 전달**)
 
-비유: host = 집, router = 우체국 분류센터, link = 도로, protocol = 우편 규칙(주소 쓰는 법, 우표 붙이는 법)
+| | switch | router |
+|---|---|---|
+| 하는 일 | 네트워크 안을 묶음 | 네트워크끼리 이음 |
+| 계층 | link (2계층) | network (3계층) |
+| 보는 주소 | MAC | IP |
+| broadcast | LAN 전체로 뿌림 | 기본적으로 안 넘김 |
+
+```mermaid
+flowchart TB
+    R{{"router (IP)"}}
+    subgraph A["네트워크 A"]
+        S1["switch (MAC)"]
+        S1 --- P1["PC1"]
+        S1 --- P2["PC2"]
+    end
+    subgraph B["네트워크 B"]
+        S2["switch (MAC)"]
+        S2 --- P3["PC3"]
+        S2 --- P4["PC4"]
+    end
+    R --- S1
+    R --- S2
+```
 
 ### 1-2. 왜 계층(layer)으로 나누나
 
@@ -83,7 +108,7 @@ link          frame     = link header + datagram
 - host는 보통 interface 1~2개 (유선 랜카드, WiFi)
 - router는 링크가 여러 개 연결돼 interface가 여러 개이고, 각각이 IP를 따로 가짐
 
-### 1-6. 보충: transport층은 커널에서 구현되는데 "프로세스끼리의 통신"인 이유
+### 1-6. 보충: transport층은 커널에서 구현
 
 - **어디서 구현되나**: TCP/UDP 코드는 OS 커널 안에서 돌아감
 - **무슨 일을 하나**: 그 코드가 제공하는 서비스가 "프로세스 A ↔ 프로세스 B 사이의 논리적 통신"
@@ -116,10 +141,6 @@ socket 호출 시 흐름
 - transport: segment 형식과 재전송 같은 전달 방식
 - network(IP): datagram 형식과 주소 체계
 
-### 확인 질문
-1. datagram은 network층(3계층), segment는 transport층(4계층)의 데이터 덩어리. segment에 IP header를 붙여 datagram이 됨
-2. router는 3계층까지 열어보고, IP header의 목적지 주소를 보고 판단
-3. IP address는 interface에 붙음. interface가 여러 개면 IP도 각각 생기기 때문
 
 ---
 

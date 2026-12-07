@@ -103,7 +103,9 @@ Max ILP = 1 (순차 실행)       Max ILP = 3 (병렬 실행)
   - 명령어 열: INT FLOAT MEM INT FLOAT INT FLOAT MEM INT FLOAT MEM FLOAT (INT 4, MEM 3, FLOAT 5)
   - 결과: FLOAT unit이 1개라 FLOAT 5개가 5 cycle에 걸쳐 한 줄씩 → FLOAT가 병목. INT는 첫 cycle에 2개, MEM은 몇 cycle 비면서 흩어짐
 - 추가 조건: floating-point 연산이 **2 cycle** 걸린다 *(p.13)*
-  - FLOAT가 한 칸씩 건너뛰며 배치(2 cycle마다 1개) → 전체가 9 cycle 정도로 늘어남. 다른 unit들도 의존 순서 때문에 듬성듬성 배치
+  - FLOAT가 한 칸씩 건너뛰며 배치(2 cycle마다 1개) → 전체가 9 cycle로 늘어남
+  - 그림은 명령어 열을 **in-order로 issue**한 결과: FLOAT가 유닛 점유로 막히면 뒤의 INT/MEM도 추월 못 해서 듬성듬성 배치됨 (cycle 0: INT FLOAT MEM INT / 2: FLOAT INT / 4: FLOAT MEM INT / 6: FLOAT MEM / 8: FLOAT)
+  - 순서를 바꿔 INT/MEM을 앞에 몰아도 FLOAT 유닛이 병목이라 총 9 cycle은 같음
 
 ## 8. Program Constraints: Control Dependence *(p.15~19)*
 
@@ -259,6 +261,7 @@ r3 = r2 + 1       r2 = r1
 - **ready list**: 실행 준비된 명령어 목록
   - Req #1. 모든 operand가 준비됨 (false dependence 없음)
   - Req #2. 대상 resource가 사용 가능
+  - (p.33 알고리즘 기준: Req #1을 만족하면 ready list에 들어가고, Req #2는 매 cycle 고를 때 확인. 자원이 없으면 ready list에 남아 다음 cycle에 재시도)
 - cycle 단위로 반복:
   - list에서 대상 명령어를 골라 할당
   - list를 갱신하고 같은 절차 반복
@@ -624,3 +627,29 @@ Loop:
 | 10 | 12: bne r1 0 Loop | |
 
 - 두 번째 반복의 명령어(초록, 6~12)가 첫 번째 반복의 빈 slot에 끼어든다 → 2반복을 11 cycle에 (unroll 전 2×7 = 14 cycle)
+
+---
+
+## 수업에서 다룬 섹션 (2026-12-07~08)
+
+1. Instruction Scheduling 개요
+2. CPU Microarchitecture (Superscalar)
+3. ILP: Instruction-level parallelism
+4. Pipeline + SuperScalar
+5. Hazards in the dual-issue CPU
+6. Scheduling Constraints
+7. Resource Constraints (Finite Issue Width, Limited FUs per Inst. Type)
+8. Program Constraints: Control Dependence (Speculative code motion)
+9. Program Constraints: Data Dependence (Register renaming, Forward substitution)
+10. Basic Block Scheduling 로드맵
+11. Virtual CPU Model
+12. List Scheduling
+13. Data Precedence Graph (DPG)
+14. Determining Priorities in Contention
+15. List Scheduling Algorithm
+16. Discussions on Breaking Ties
+17. Alternative Approach: Backward Scheduling
+18. List Scheduling 예제: Forward vs Backward
+19. Advanced Approaches (RBF)
+20. Global Scheduling
+21. Unrolling and Instruction Scheduling
