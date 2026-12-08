@@ -190,3 +190,15 @@ await dv.view("02.Area/archive/coursework/_nav")
 - B: 데이터 블록 수 / R: 블록당 레코드 수 / D: 디스크 블록 읽기/쓰기 평균 시간
 - 정리: Heap은 **insert가 싸고 검색이 비쌈**, Sorted는 **검색(equality/range)이 싸고 insert/delete가 비쌈**
 - *(p.35)* **더 잘할 수 있을까? → Indexes!**
+
+---
+
+## 수업에서 다룬 섹션
+
+1. DBMS 아키텍처에서의 위치
+2. Heap File 복습과 파일 조직 대안
+3. 큰 질문과 목표
+4. 비용 모델과 가정
+5. 예제: Heap File & Sorted File
+6. 연산별 비용 (Scan, Equality Search, Range Search, Insert, Delete)
+7. 최종 비용표와 Index로의 연결

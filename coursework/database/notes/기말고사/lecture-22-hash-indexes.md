@@ -260,3 +260,18 @@ await dv.view("02.Area/archive/coursework/_nav")
   - Split이 **'dense'한 데이터 영역에 집중되지 않으므로**, 공간 활용도가 Extendible Hashing보다 **낮을 수 있음**
     - Split 트리거 기준을 튜닝해서 **chain을 약간 길게 하는 대신 공간 활용도를 높이는** 트레이드오프 가능
 - Hash 기반 인덱스에서 **skewed 데이터 분포**란: data entry들의 **해시 값**이 균등하게 분포하지 않는 것! (키 값 자체가 아니라 해시 값 기준)
+
+---
+
+## 수업에서 다룬 섹션
+
+1. Introduction (data entry 3가지 형태, equality 전용, data entry와 bucket)
+2. Static Hashing (구조, 해시 함수, overflow chain 문제)
+3. Extendible Hashing (아이디어·구조·검색, 삽입과 directory doubling)
+4. Global/Local depth, doubling 조건, LSB를 쓰는 이유
+5. Extendible Hashing 정리 (디스크 접근 횟수, skew, 중복, delete)
+6. Linear Hashing (해시 함수 가족, round, Next, 검색)
+7. Linear Hashing 삽입 (43\* 삽입, 50\* 삽입과 round 종료)
+8. LH를 EH의 변형으로 보기
+9. 비용 분석 (가정, 비용표, Big-O)
+10. Summary (LH 공간 활용도, skew의 의미)

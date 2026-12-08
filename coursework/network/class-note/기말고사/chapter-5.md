@@ -675,6 +675,15 @@ mainframe (수직 통합, 폐쇄)        PC (수평 분리, 개방 interface)
 | **controller** | network 상태 유지. 위로 northbound, 아래로 southbound. 성능·확장성·fault tolerance·robustness를 위해 **분산 system**으로 구현 |
 | **control app** | 실제 판단을 하는 두뇌. controller의 API로 구현. **unbundled**: router 업체나 controller와 별개인 제3자가 제공 가능 |
 
+**controller는 정보 수집 + 명령 전달, app은 판단.** app은 controller 안이 아니라 그 위에 있고, 둘을 합친 것이 control plane.
+
+```
+switch → controller : "link 끊겼어"          (수집)
+controller → app    : "상태 바뀌었어, 봐줘"
+app → controller    : "그럼 이 길로 돌려"     (판단)
+controller → switch : flow table 수정        (전달)
+```
+
 ### 7-7. Controller 내부 *(p.90)*
 
 ```
@@ -802,7 +811,7 @@ Windows의 `tracert`처럼 echo request를 쓰는 구현은 echo reply(0/0)로 �
 AS 하나에 수천 개의 구성요소가 맞물려 있어서 비행기나 원자력 발전소처럼 감시와 제어가 필요함.
 
 ```
- managing server (+ 사람인 network manager)
+ managing server/controller (+ 사람인 network manager)
         │  network management protocol
    ┌────┴─────────┐
  managed device   managed device
@@ -812,6 +821,8 @@ AS 하나에 수천 개의 구성요소가 맞물려 있어서 비행기나 원�
 data = device의 상태: configuration data, operational data, 통계
 
 ### 9-2. 운영자의 접근 방식 3가지 *(p.107)*
+
+- 아래로 갈수록 최신방법
 
 | 방식 | 설명 |
 |---|---|

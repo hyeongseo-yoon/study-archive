@@ -669,3 +669,23 @@ await dv.view("02.Area/archive/coursework/_nav")
   - 하지만 **랜덤 I/O의 상수 계수**를 잊지 말 것
     - **매우 selective하지 않으면 scan의 순차 I/O를 이기기 어려움**
   - 더 복잡한 탐색을 위한 B+-tree 이외의 인덱스들
+
+---
+
+## 수업에서 다룬 섹션
+
+1. 동기: Heap File에서 값으로 찾기
+2. Index 정의
+3. 고 fan-out 탐색 트리 만들기 (목차 비유, 재귀 인덱싱, Key Invariant, left key 최적화, 디스크 배치, ISAM)
+4. ISAM 삽입과 한계 (overflow page, degenerate case)
+5. B+ Tree 구조·규모·탐색 (Occupancy Invariant, order d, fan-out 2d+1)
+6. B+ Tree 삽입 (leaf split copy up, interior split push up, 루트 split)
+7. B+ Tree 삭제 (redistribute/merge, 실제 시스템 정책)
+8. Bulk Loading
+9. 요약 1: ISAM vs B+ Tree
+10. 리프 노드의 3가지 대안 (Alt 1/2/3)
+11. Clustered vs Unclustered Index
+12. Query Support (composite search key, match 조건)
+13. 가변 길이 키
+14. B+ Tree 비용 모델
+15. Summary
