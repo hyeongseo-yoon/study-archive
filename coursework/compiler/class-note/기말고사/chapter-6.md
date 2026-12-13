@@ -257,6 +257,8 @@ f(2)의 AR (base 0x134): x=2, Return for f(2), **Prev FP = 0x120**, Local data, 
 ### SP와 FP *(p.20~23)*
 
 **Stack Pointer (SP)**: 현재 frame의 top(끝)을 가리키는 register.
+- **기준: SP는 마지막 데이터의 다음 빈 칸을 가리킨다.**
+- 프롤로그 중에는 `[sp]`, `[sp+4]`에 먼저 쓰고 마지막에 SP를 한 번에 옮긴다. 그래서 `fp = sp` 시점의 SP 칸에는 방금 저장한 old FP가 들어 있다.
 
 **Frame Pointer (FP)**: 현재 frame의 base(시작)를 가리키는 register.
 
@@ -446,6 +448,7 @@ caller가 잡은 12는 caller가 푼다 ("자기가 push한 건 자기가 pop").
 - 이름이 헷갈리면 "**누가 저장 책임을 지나**"로 외운다. caller-saved는 caller가 저장.
 - 둘 다 "필요하면"이 핵심. call 뒤에 안 쓸 임시값이면 caller는 저장 안 해도 되고, callee가 어떤 callee-saved register를 아예 안 쓰면 저장 안 해도 된다. 둘로 나누면 불필요한 push/pop이 줄어든다.
 - 참고: x86-64 System V에서 rax, rcx, rdx, rsi, rdi, r8~r11은 caller-saved, rbx, rbp, r12~r15는 callee-saved. 그래서 prologue에 `push rbp`, `push rbx`가 자주 보인다.
+### 정리: 레지스터 중 함수 호출되면 거의 항상 쓰이는 그룹과 잘 안 쓰이는 그룹이 있음. 항상 쓰이는 그룹은 어차피 날아간다고 전제하고 이 그룹 중에서 날아가면 안 되는 값만 caller가 저장하는 게 caller-saved. 잘 안 쓰이는 그룹은 매번 caller가 방어적으로 저장하면 비효율적이니, 실제로 쓰는 callee가 책임지고 저장하는 게 callee-saved.
 
 **Example Call에서 foo가 r1만 쓰고 r2를 안 쓴다면?** (수업 중 질문, 답을 알려줌)
 - callee-saved는 callee가 쓸 때만 저장하면 되므로 r2 저장/복원 코드를 빼고, frame도 4 byte 줄어든다.

@@ -31,7 +31,7 @@ await dv.view("02.Area/archive/coursework/_nav")
 - **host**: 데이터를 보내고 받는 끝단 장치 (PC, 폰, 서버)
 - **link**: 장치끼리 잇는 통로 (광케이블, 구리선, WiFi 같은 무선)
 - **router**: 여러 링크가 만나는 지점에서 들어온 packet을 어느 링크로 내보낼지 골라주는 장치(datagram의 **목적지 IP address**를 forwarding table에서 찾아 알맞은 출력 링크로 내보냄)
-- **protocol**: 통신할 때 지키는 약속. 메시지 형식, 보내는 순서, 받았을 때 할 행동을 정해둠
+- **protocol**: 통신 규약
 - switch : 같은 네트워크 안의 장치들을 이어주는 2계층 장치(frame의 **목적지 MAC address**를 보고 **해당 port로 전달**)
 
 | | switch | router |

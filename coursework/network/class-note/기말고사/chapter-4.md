@@ -105,7 +105,7 @@ control plane 구현 방식 두 가지:
 ## 2. What's inside a router *(p.13~41)*
 
 전반은 **packet이 router를 통과하는 경로**(구조 → input port → lookup → switching fabric), 후반은 **막혔을 때 어떻게 되냐**(queuing, buffer, scheduling).
-
+## 슬라이드 그림 참조 ㄱㄱ
 ### 2-1. Router 구조 *(p.14~15)*
 
 **Router**: input port로 들어온 datagram을 forwarding table에 따라 switching fabric을 거쳐 알맞은 output port로 내보내는 장치.
@@ -346,7 +346,7 @@ ISP를 어디로 분류하냐가 망중립성 규제가 가능하냐를 가르�
 +-----------------------------------------------------------------------+
 |                      options (if any)                                 |
 +-----------------------------------------------------------------------+
-|                 payload data (보통 TCP/UDP segment)                    |
+|     ->  (여기부터 segment)    payload data (보통 TCP/UDP segment)      |
 +-----------------------------------------------------------------------+
 ```
 

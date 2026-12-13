@@ -18,23 +18,6 @@ await dv.view("02.Area/archive/coursework/_nav")
   → 언어·기계 독립적으로 → IR, igen
 ```
 
-## 0. 선수 개념
-
-- **push**: stack이 낮은 주소로 자랄 때 4byte를 push하면 `SP = SP - 4`. pop해도 값은 그대로 남고 SP 위치만 바뀐다.
-- **load**: 메모리의 값을 register로 읽어오는 것. **store**: register의 값을 메모리에 쓰는 것. 연산은 register끼리만 한다.
-- `a = b + c` (전부 메모리): load `b`, load `c`, add, store `a`. 데이터 메모리 접근 **3번**, 명령어 4개. `a`는 읽을 필요가 없다.
-- **return address**: `g`의 기계어는 메모리에 한 벌만 있다. 돌아갈 곳을 고정 주소로 박으면 여러 호출 지점 중 한 곳으로만 돌아간다. 그래서 호출할 때마다 호출하는 쪽이 남겨야 한다. (`g`가 다른 함수를 호출하는지와는 상관없다)
-  ```c
-  int g() { return 1; }
-
-  int main() {
-      int x = g();          // (A)
-      int y = g();          // (B)
-      return x + y;
-  }
-  ```
-- **FP**: SP 위치는 계속 변하지만 FP는 함수 실행 중 고정이라 변수 접근 기준으로 쓴다.
-- `1 + (2 + 3)`: `2 + 3`을 먼저 계산하고 `1`을 더한다.
 
 ## 1. 컴파일러 전체 구조에서의 위치, 복습 *(p.2~4)*
 
@@ -51,19 +34,11 @@ Source → [Front end: Lexical → Syntax → Semantic]
 
 `y = x + 7;`
 
-| 챕터 | 질문 | 정하는 것 |
-|---|---|---|
-| 6장 | 데이터를 어디에 둘까 | `x`, `y`의 위치 (`fp` 기준 offset, global이면 static 영역의 고정 주소) |
-| 7장 | 어떤 명령어로 바꿀까 | `x` load → push → `acc <- 7` → add → pop → `y`에 store |
+| 챕터  | 질문          | 정하는 것                                                    |
+| --- | ----------- | -------------------------------------------------------- |
+| 6장  | 데이터를 어디에 둘까 | `x`, `y`의 위치 (`fp` 기준 offset, global이면 static 영역의 고정 주소) |
+| 7장  | 어떤 명령어로 바꿀까 | `x` load → push → `acc <- 7` → add → pop → `y`에 store    |
 
-**ISA**: 소프트웨어(컴파일러)가 볼 수 있는 CPU의 명세. *(p.3)*
-- Compute units: 가능한 연산 종류 (add, sub …)
-- Register file: 빠르고 작음
-- Memory: 느리고 큼 (낮은 주소에 code, 높은 주소에 data)
-
-**Storage Class Selection**: 각 데이터를 register와 memory 중 어디에 둘지 정하는 문제. *(p.4)*
-- 표준 방식: global/static → memory, 지역변수 중 struct·array → memory, 나머지 → **virtual register** (실제 register 배정은 나중에)
-- All-memory 방식: 전부 memory
 
 ## 2. Code Generation Challenge *(p.5)*
 
@@ -193,23 +168,7 @@ acc <- acc + top_of_stack      // 메모리 접근 1번 (3번 → 1번)
 - `7 + 5`도 하나의 `op(e1, e2)`라서 같은 규칙을 한 번 더 적용한다 (`acc <- 7 + 5`는 불가).
 - 안쪽 식이 끝나면 `pop`까지 해서 stack을 `3`만 있던 상태로 돌려놓고, 그다음 바깥 `add`를 한다. `add`는 top을 읽기만 하고 지우지 않는다.
 
-## 보충 (AST 관점)
 
-`+` 하나가 하는 일: 왼쪽 계산 → `push acc` → 오른쪽 계산 → `add` → `pop`
-
-`3 + (4 + 5)`
-
-| 바깥 `+` | 안쪽 `+` | 코드 | acc | stack |
-|---|---|---|---|---|
-| 왼쪽 계산 | | `acc <- 3` | 3 | |
-| push | | `push acc` | 3 | 3 |
-| 오른쪽 계산 | 왼쪽 계산 | `acc <- 4` | 4 | 3 |
-| 〃 | push | `push acc` | 4 | 4, 3 |
-| 〃 | 오른쪽 계산 | `acc <- 5` | 5 | 4, 3 |
-| 〃 | add | `add` | 9 | 4, 3 |
-| 〃 | pop | `pop` | 9 | 3 |
-| add | | `add` | 12 | 3 |
-| pop | | `pop` | 12 | |
 
 ## 5. MIPS로 변환 *(p.14~17)*
 
