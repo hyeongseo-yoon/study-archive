@@ -398,6 +398,9 @@ successor 중 하나의 경로에서라도 쓰이면 live. (p.36의 "For reachin
 | Reaching definition | 과거에 온 definition | forward | predecessor |
 | Liveness | 미래의 사용 | backward | successor |
 
+- Reaching definition의 IN: 이 시점에 살아 도착한 **정의들** (과거에서 온 정보)
+- Liveness의 IN: 이 시점부터 쓰일 **변수들** (미래에서 온 정보)
+
 **알고리즘 (p.37)**
 ```
 for all node i: IN[i] = {}

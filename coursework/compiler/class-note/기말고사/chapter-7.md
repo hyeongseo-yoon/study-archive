@@ -26,7 +26,7 @@ await dv.view("02.Area/archive/coursework/_nav")
 ```
 Source → [Front end: Lexical → Syntax → Semantic]
        → [Code Gen-1 / 분석 / Optimization]   machine independent
-       → [Code Gen-2]                          machine dependent  ← 이번 챕터
+       → [Code Gen-2]                          machine dependent 
        → Assembly
 ```
 
