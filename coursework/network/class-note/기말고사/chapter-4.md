@@ -127,7 +127,7 @@ p.15 비유는 **회전교차로**: 진입로 = input port, 로터리 = switchin
 ### 2-2. Input port *(p.16~17)*
 
 ```
-line termination → link layer protocol → lookup, forwarding → queueing → switch fabric
+line termination → link layer protocol → lookup, forwarding / queueing → switch fabric
   (1계층: 비트 수신)    (2계층: Ethernet 등)    (3계층: 어디로?)
 ```
 
