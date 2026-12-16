@@ -187,8 +187,8 @@ DFS-VISIT(G, u)
     - **Inclusion**: ancestor의 interval은 descendant의 interval을 포함한다.
     - **Disjoint**: 그 외에는 서로 겹치지 않는다.
 - 예시 (시간축 1~12)
-    - u [1, 8] ⊃ v [2, 7] ⊃ y [3, 6] ⊃ x [4, 5]
-    - w [9, 12] ⊃ z [10, 11]
+    - $u[1,8] \supset v[2,7] \supset y[3,6] \supset x[4,5]$
+    - $w[9,12] \supset z[10,11]$
     - u 쪽 interval과 w 쪽 interval은 disjoint
 
 ### 3.8 Classification of edges *(p.138~139)*
@@ -209,8 +209,8 @@ DFS-VISIT(G, u)
     - disjoint (v.d < u.d) → cross
 - 예시 *(p.141)*: interval 그림과 분류된 그래프를 함께 보면
     - x→v: v는 gray → back
-    - u→x: x는 black, [1,8] ⊃ [4,5] → forward
-    - w→y: y는 black, [9,12]와 [3,6] disjoint → cross
+    - u→x: x는 black, $[1,8] \supset [4,5]$ → forward
+    - w→y: y는 black, $[9,12]$와 $[3,6]$ disjoint → cross
     - z→z: self-loop → back
 - 예제 진행에 분류 표시 *(p.142~144)*: (e) x→v에서 B, (i) u→x에서 F, (l) w→y에서 C, (n) z→z에서 B
 
