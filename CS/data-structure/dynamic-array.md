@@ -6,6 +6,8 @@ tags:
 
 # 동적 배열 (Dynamic Array)
 
+관련 노트: [[02.Area/archive/CS/algorithm/amortized-analysis]]
+
 ## 정의
 
 런타임에 크기를 늘릴 수 있는 배열. 힙에 할당한 버퍼 포인터를 들고 있다가, 필요하면 그 버퍼를 더 큰 것으로 재할당(`realloc`)하는 방식으로 동작함. 정적 배열(`int arr[10]`)은 컴파일 타임에 크기가 고정되어 런타임에 늘릴 수 없음.

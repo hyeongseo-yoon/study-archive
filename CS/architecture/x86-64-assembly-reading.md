@@ -6,7 +6,7 @@ tags:
 
 # x86-64 어셈블리 읽기 (AT&T 문법)
 
-관련 노트: [[02.Area/archive/CS/system-hacking/pwnable/pwnable-intro]]
+관련 노트: [[02.Area/archive/CS/system-hacking/pwnable/pwnable-intro]] · [[02.Area/archive/CS/system-hacking/buffer-overflow]]
 
 Bomb Lab 리버싱에 필요한 x86-64 어셈블리 독해 기초. gdb `disas`로 뽑은 코드를 C로 역매핑하는 데 필요한 최소 지식.
 

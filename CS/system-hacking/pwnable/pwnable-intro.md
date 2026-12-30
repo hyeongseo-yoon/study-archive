@@ -6,7 +6,7 @@ tags:
 
 # pwnable 기초: 워크플로우와 보호기법
 
-관련 노트: [[02.Area/archive/CS/architecture/x86-64-assembly-reading]]
+관련 노트: [[02.Area/archive/CS/architecture/x86-64-assembly-reading]] · [[02.Area/archive/CS/system-hacking/buffer-overflow]]
 
 ## pwnable이 뭔지
 
